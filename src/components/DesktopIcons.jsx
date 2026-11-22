@@ -192,13 +192,6 @@ function DesktopIcons() {
       onContextMenu={(event) => openContextMenu(event)}
     >
       <div className="desktop-icons">
-        {error && (
-          <div className="desktop-message error">
-            {error}
-            <button onClick={fetchDesktop}>Coba lagi</button>
-          </div>
-        )}
-
         {!loading &&
           !error &&
           items.map((item) => (

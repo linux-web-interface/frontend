@@ -510,7 +510,6 @@
   align-items: center;
   gap: 5px;
   padding-left: 12px;
-  border-bottom: 1px solid #ddd;
 }
 
 .finder-search input {
@@ -532,4 +531,102 @@
   cursor: pointer;
   font-size: 20px;
   color: #666;
+}
+
+.file-result-path {
+  display: block;
+  margin-left: 24px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #888;
+  word-break: break-all;
+}
+
+
+.finder-context-menu {
+  position: fixed;
+  z-index: 99999;
+  min-width: 190px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  background: var(--window-background, #ffffff);
+  color: var(--text-color, #222);
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 8px;
+
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+  pointer-events: all;
+}
+
+.finder-context-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 9px 10px;
+
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+
+  color: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.finder-context-menu button:hover:not(:disabled) {
+  background: var(--hover-background, #eeeeee);
+}
+
+.finder-context-menu button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.context-divider {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--border-color, #ddd);
+}
+
+.finder-rename-input {
+  width: 180px;
+  padding: 3px 5px;
+  margin-left: 5px;
+
+  border: 1px solid var(--accent-color, #3b82f6);
+  border-radius: 4px;
+  outline: none;
+
+  font-size: 13px;
+}
+
+.rename-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 5px;
+}
+
+.rename-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 23px;
+  height: 23px;
+
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rename-actions button:hover {
+  background: var(--hover-background, #eee);
 }
