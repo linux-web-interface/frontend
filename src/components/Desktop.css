@@ -1,0 +1,106 @@
+.desktop-wrapper {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #d8ecfc 0%, #e9f0e6 50%, #f8ecc9 100%);
+  color: #0f172a;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  user-select: none;
+}
+
+/* Top Bar */
+.top-bar {
+  height: 44px;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.top-bar-btn {
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.top-bar-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.divider {
+  height: 16px;
+  width: 1px;
+  background: rgba(15, 23, 42, 0.2);
+}
+
+.top-bar-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Area Kerja Tengah */
+.desktop-workspace {
+  flex: 1;
+  position: relative;
+  padding: 16px;
+}
+
+/* Bottom Dock */
+.dock-container {
+  padding-bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.dock-pill {
+  height: 56px;
+  min-width: 240px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: rgba(247, 242, 228, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
