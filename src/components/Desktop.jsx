@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './Desktop.css';
 import DesktopIcons from './DesktopIcons';
-import logoPeak from './logo-peak.svg';
+import logoPeak from './logo.svg';
 import gearIcon from './gear.svg';
 
 export default function Desktop() {
