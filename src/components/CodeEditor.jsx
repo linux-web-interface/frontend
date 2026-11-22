@@ -3,6 +3,7 @@ import Editor from "@monaco-editor/react";
 import { X, Save, LoaderCircle, AlertCircle } from "lucide-react";
 import api from "../js/api";
 import "./CodeEditor.css";
+import Draggable from "react-draggable";
 
 function getLanguage(filename) {
   const extension = filename.split(".").pop()?.toLowerCase();
@@ -41,6 +42,7 @@ function getLanguage(filename) {
 }
 
 function CodeEditor({ file, onClose, onSaved }) {
+  const nodeRef = useRef(null);
   const [content, setContent] = useState("");
   const [originalContent, setOriginalContent] = useState("");
   const [loading, setLoading] = useState(true);
@@ -79,9 +81,7 @@ function CodeEditor({ file, onClose, onSaved }) {
         if (err.code === "ERR_CANCELED") return;
 
         setError(
-          err.response?.data?.error ||
-            err.message ||
-            "Gagal membaca file."
+          err.response?.data?.error || err.message || "Gagal membaca file.",
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -116,9 +116,7 @@ function CodeEditor({ file, onClose, onSaved }) {
       onSaved?.();
     } catch (err) {
       setError(
-        err.response?.data?.error ||
-          err.message ||
-          "Gagal menyimpan file."
+        err.response?.data?.error || err.message || "Gagal menyimpan file.",
       );
     } finally {
       setSaving(false);
@@ -137,7 +135,7 @@ function CodeEditor({ file, onClose, onSaved }) {
   const handleClose = () => {
     if (isDirty) {
       const confirmed = window.confirm(
-        "Ada perubahan yang belum disimpan. Yakin ingin menutup editor?"
+        "Ada perubahan yang belum disimpan. Yakin ingin menutup editor?",
       );
 
       if (!confirmed) return;
@@ -152,111 +150,103 @@ function CodeEditor({ file, onClose, onSaved }) {
 
   return (
     <div className="code-editor-overlay">
-      <div className="code-editor-window">
+      <Draggable nodeRef={nodeRef} handle=".code-editor-header">
+        <div className="code-editor-window">
+          <div className="code-editor-header">
+            <div className="code-editor-file-info">
+              <span className="code-editor-filename">
+                {file.name}
+                {isDirty && <span className="dirty-indicator"> ●</span>}
+              </span>
 
-        <div className="code-editor-header">
-
-          <div className="code-editor-file-info">
-            <span className="code-editor-filename">
-              {file.name}
-              {isDirty && <span className="dirty-indicator"> ●</span>}
-            </span>
-
-            <small title={file.path}>
-              {file.path}
-            </small>
-          </div>
-
-          <div className="code-editor-actions">
-
-            <button
-              className="code-editor-save"
-              onClick={handleSave}
-              disabled={!isDirty || saving || loading}
-              title="Save (Ctrl + S)"
-            >
-              {saving ? (
-                <LoaderCircle size={15} className="editor-spinner" />
-              ) : (
-                <Save size={15} />
-              )}
-
-              <span>Save</span>
-            </button>
-
-            <button
-              className="code-editor-close"
-              onClick={handleClose}
-              title="Close"
-            >
-              <X size={18} />
-            </button>
-
-          </div>
-        </div>
-
-        {error && (
-          <div className="code-editor-error">
-            <AlertCircle size={15} />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <div className="code-editor-body">
-
-          {loading ? (
-            <div className="code-editor-loading">
-              <LoaderCircle size={24} className="editor-spinner" />
-              <span>Loading file...</span>
+              <small title={file.path}>{file.path}</small>
             </div>
-          ) : error && !content ? (
-            <div className="code-editor-loading">
-              <AlertCircle size={24} />
-              <span>File tidak dapat dibuka.</span>
+
+            <div className="code-editor-actions">
+              <button
+                className="code-editor-save"
+                onClick={handleSave}
+                disabled={!isDirty || saving || loading}
+                title="Save (Ctrl + S)"
+              >
+                {saving ? (
+                  <LoaderCircle size={15} className="editor-spinner" />
+                ) : (
+                  <Save size={15} />
+                )}
+
+                <span>Save</span>
+              </button>
+
+              <button
+                className="code-editor-close"
+                onClick={handleClose}
+                title="Close"
+              >
+                <X size={18} />
+              </button>
             </div>
-          ) : (
-            <Editor
-              height="100%"
-              language={language}
-              value={content}
-              theme="vs-dark"
-              onChange={(value) => setContent(value ?? "")}
-              onMount={(editor, monaco) => {
-                editor.addCommand(
-                  monaco.KeyMod.CtrlCmd |
-                    monaco.KeyCode.KeyS,
-                  () => saveRef.current?.()
-                );
-              }}
-              options={{
-                fontSize: 14,
-                minimap: {
-                  enabled: true,
-                },
-                automaticLayout: true,
-                wordWrap: "on",
-                scrollBeyondLastLine: false,
-                tabSize: 2,
-                insertSpaces: true,
-                renderWhitespace: "selection",
-                padding: {
-                  top: 12,
-                },
-                bracketPairColorization: {
-                  enabled: true,
-                },
-              }}
-            />
+          </div>
+
+          {error && (
+            <div className="code-editor-error">
+              <AlertCircle size={15} />
+              <span>{error}</span>
+            </div>
           )}
 
-        </div>
+          <div className="code-editor-body">
+            {loading ? (
+              <div className="code-editor-loading">
+                <LoaderCircle size={24} className="editor-spinner" />
+                <span>Loading file...</span>
+              </div>
+            ) : error && !content ? (
+              <div className="code-editor-loading">
+                <AlertCircle size={24} />
+                <span>File tidak dapat dibuka.</span>
+              </div>
+            ) : (
+              <Editor
+                height="100%"
+                language={language}
+                value={content}
+                theme="vs-dark"
+                onChange={(value) => setContent(value ?? "")}
+                onMount={(editor, monaco) => {
+                  editor.addCommand(
+                    monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,
+                    () => saveRef.current?.(),
+                  );
+                }}
+                options={{
+                  fontSize: 14,
+                  minimap: {
+                    enabled: true,
+                  },
+                  automaticLayout: true,
+                  wordWrap: "on",
+                  scrollBeyondLastLine: false,
+                  tabSize: 2,
+                  insertSpaces: true,
+                  renderWhitespace: "selection",
+                  padding: {
+                    top: 12,
+                  },
+                  bracketPairColorization: {
+                    enabled: true,
+                  },
+                }}
+              />
+            )}
+          </div>
 
-        <div className="code-editor-statusbar">
-          <span>{language}</span>
-          <span>{isDirty ? "Unsaved changes" : "All changes saved"}</span>
+          <div className="code-editor-statusbar">
+            <span>{language}</span>
+            <span>{isDirty ? "Unsaved changes" : "All changes saved"}</span>
+          </div>
         </div>
-
-      </div>
+      </Draggable>
     </div>
   );
 }
