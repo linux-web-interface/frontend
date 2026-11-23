@@ -59,6 +59,11 @@ function Finder() {
   const [renameValue, setRenameValue] = useState("");
   const [renameLoading, setRenameLoading] = useState(false);
 
+  const [position, setPosition] = useState(() => ({
+    x: Math.max(0, (window.innerWidth - 650) / 2),
+    y: Math.max(0, (window.innerHeight - 450) / 2),
+  }));
+
   const isSearching = searchQuery.trim().length > 0;
 
   const displayItems = isSearching ? searchResults : sortedItems;
@@ -156,35 +161,6 @@ function Finder() {
 
     openEditor(file);
   };
-
-  // const handleOpenItem = (file) => {
-  //   if (file.type === "dir") {
-  //     navigateTo(file.path);
-  //     setSelectedFile(null);
-  //     setSelectedName("");
-  //     return;
-  //   }
-
-  //   if (isSelectionMode) {
-  //     handleSelectItem(file);
-  //     return;
-  //   }
-
-  //   const encodedPath = file.path
-  //     .split("/")
-  //     .filter(Boolean)
-  //     .map(encodeURIComponent)
-  //     .join("/");
-
-  //   const link = document.createElement("a");
-
-  //   link.href = `http://laptop07.local/api/browse/${encodedPath}`;
-  //   link.download = file.name;
-
-  //   document.body.appendChild(link);
-  //   link.click();
-  //   link.remove();
-  // };
 
   const handleContextMenu = (event, file) => {
     event.preventDefault();
@@ -284,13 +260,25 @@ function Finder() {
 
   return (
     <div className="finder-container">
-      <Draggable nodeRef={nodeRef} handle=".finder-header">
+      <Draggable
+        nodeRef={nodeRef}
+        handle=".finder-header"
+        position={position}
+        onStop={(e, data) => {
+          setPosition({ x: data.x, y: data.y });
+        }}
+      >
         <div
-         nodeRef={nodeRef} 
+          ref={nodeRef}
           className={`finder-window ${
             isFinderMinimized ? "minimized" : ""
           } ${isFullScreen ? "fullscreen" : ""}`}
           onDragStart={(event) => event.preventDefault()}
+          style={
+            {
+              // transform: `translate(${x}, ${})`
+            }
+          }
         >
           {/* HEADER */}
           <div
