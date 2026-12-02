@@ -1,3 +1,5 @@
+import React from "react";
+import logoPeak from '../assets/logo.svg';
 import "./MenuBar.css";
 
 function MenuBar() {
@@ -17,7 +19,6 @@ function MenuBar() {
   return (
     <div className="menu-bar">
       <div className="menu-left">
-        <span className="linux-logo">◉</span>
         <span className="app-name">Desktop</span>
 
         {/* <span>File</span>

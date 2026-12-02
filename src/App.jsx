@@ -1,19 +1,28 @@
 
 import "./App.css";
-import { useState } from "react";
 
 import MenuBar from "./components/MenuBar";
 import Dock from "./components/Dock";
 import DesktopIcons from "./components/DesktopIcons";
 import Finder from "./components/Finder";
 import CodeEditor from "./components/CodeEditor";
+import Terminal from "./components/Terminal";
 
 import { useDirectory } from "./contexts/DirectoryContext";
 import { useFinder } from "./contexts/FinderContext";
 import { useEditor } from "./contexts/EditorContext";
+import { useTerminal } from "./contexts/TerminalContext";
 
 function App() {
   const { refreshDirectory } = useDirectory();
+
+  const {
+    isOpen,
+    setIsOpen,
+    isMinimized,
+    setIsMinimized,
+    closeTerminal,
+  } = useTerminal();
 
   const {
     isFinderOpen,
@@ -22,11 +31,7 @@ function App() {
     setIsFinderMinimized,
   } = useFinder();
 
-  const {
-    isEditorOpen,
-    editingFile,
-    closeEditor,
-  } = useEditor();
+  const { isEditorOpen, editingFile, closeEditor } = useEditor();
 
   const handleEditorSaved = async () => {
     try {
@@ -63,14 +68,30 @@ function App() {
         />
       )}
 
+      {/* TERMINAL */}
+      {isOpen && (
+        <Terminal
+          onClose={closeTerminal}
+          onMinimize={() => setIsMinimized(true)}
+          isMinimized={isMinimized}
+        />
+      )}
+
       <Dock
         onOpenFinder={() => {
-          setIsFinderOpen(true);
-
           if (isFinderOpen) {
             setIsFinderMinimized((prev) => !prev);
           } else {
+            setIsFinderOpen(true);
             setIsFinderMinimized(false);
+          }
+        }}
+        onOpenTerminal={() => {
+          if (isOpen) {
+            setIsMinimized((prev) => !prev);
+          } else {
+            setIsOpen(true);
+            setIsMinimized(false);
           }
         }}
       />

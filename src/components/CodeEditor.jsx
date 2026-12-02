@@ -151,7 +151,7 @@ function CodeEditor({ file, onClose, onSaved }) {
   return (
     <div className="code-editor-overlay">
       <Draggable nodeRef={nodeRef} handle=".code-editor-header">
-        <div className="code-editor-window">
+        <div ref={nodeRef} className="code-editor-window">
           <div className="code-editor-header">
             <div className="code-editor-file-info">
               <span className="code-editor-filename">

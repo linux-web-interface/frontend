@@ -1,0 +1,142 @@
+
+.terminal-window {
+  position: absolute;
+  top: 80px;
+  left: 120px;
+
+  width: min(760px, calc(100vw - 40px));
+  height: min(480px, calc(100vh - 120px));
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: #111318;
+  color: #e4e4e7;
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+
+  z-index: 100;
+}
+
+.terminal-header {
+  height: 42px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 12px;
+
+  background: #1c1e24;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.terminal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.terminal-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  margin-left: 8px;
+
+  color: #a1a1aa;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.terminal-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #71717a;
+}
+
+.terminal-status.connected .terminal-status-dot {
+  background: #22c55e;
+}
+
+.terminal-status.connecting .terminal-status-dot {
+  background: #eab308;
+}
+
+.terminal-status.error .terminal-status-dot {
+  background: #ef4444;
+}
+
+.terminal-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.terminal-controls button {
+  width: 28px;
+  height: 28px;
+
+  display: grid;
+  place-items: center;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: #a1a1aa;
+
+  cursor: pointer;
+}
+
+.terminal-controls button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.terminal-controls button:last-child:hover {
+  background: #dc2626;
+}
+
+.terminal-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.terminal-content {
+  flex: 1;
+  min-height: 0;
+
+  padding: 12px;
+
+  overflow: hidden;
+}
+
+.terminal-screen {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* xterm.js */
+.terminal-screen .xterm {
+  height: 100%;
+}
+
+.terminal-screen .xterm-viewport {
+  overflow-y: auto !important;
+}
+
+.terminal-screen .xterm-screen {
+  width: 100%;
+}

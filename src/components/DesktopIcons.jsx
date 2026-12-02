@@ -1,19 +1,26 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./DesktopIcons.css";
-import Finder from "./Finder";
+
 import { useFinder } from "../contexts/FinderContext";
-import api from "../js/api";
 import { useDirectory } from "../contexts/DirectoryContext";
+import { useEditor } from "../contexts/EditorContext";
+import api from "../js/api";
+import { Paperclip, RotateCw, Trash } from "lucide-react";
+import logoPeak from "../assets/logo.svg";
+import DesktopScrollbar from "./DesktopScrollbar";
 
 function DesktopIcons() {
+  const { openEditor } = useEditor();
   const { navigateTo } = useDirectory();
   const { openFinder, closeFinder } = useFinder();
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
   const [contextMenu, setContextMenu] = useState(null);
+
+  const draggedItem = useRef(null);
+  const desktopRef = useRef(null);
 
   // ==============================
   // GET DESKTOP ITEMS
@@ -41,41 +48,64 @@ function DesktopIcons() {
   }, [fetchDesktop]);
 
   // ==============================
+  // GRID METRICS
+  // ==============================
+
+  const getGridMetrics = () => {
+    const grid = desktopRef.current;
+    if (!grid) return null;
+
+    const rect = grid.getBoundingClientRect();
+    const style = getComputedStyle(grid);
+
+    const columns = 30;
+
+    const cellWidth = parseFloat(style.gridAutoColumns) || 80;
+    const cellHeight = parseFloat(style.gridAutoRows) || 80;
+
+    const gapX = parseFloat(style.columnGap) || 0;
+    const gapY = parseFloat(style.rowGap) || 0;
+
+    const paddingLeft = parseFloat(style.paddingLeft) || 0;
+    const paddingTop = parseFloat(style.paddingTop) || 0;
+    const paddingBottom = parseFloat(style.paddingBottom) || 0;
+
+    const contentHeight = grid.clientHeight - paddingTop - paddingBottom;
+
+    const rows = Math.floor((contentHeight + gapY) / (cellHeight + gapY));
+
+    const startX = rect.left + paddingLeft - grid.scrollLeft;
+    const startY = rect.top + paddingTop;
+
+    return {
+      columns,
+      rows,
+      cellWidth,
+      cellHeight,
+      gapX,
+      gapY,
+      startX,
+      startY,
+    };
+  };
+  // ==============================
   // FIND AVAILABLE POSITION
   // ==============================
 
-  const handleOpenDesktopItem = async (item) => {
-    try {
-      // Buka Finder
-      openFinder();
-
-      // Navigasi ke lokasi item
-      if (item.type === "dir") {
-        await navigateTo(item.path);
-      } else {
-        // Jika file, buka direktori induknya
-        const parentPath =
-          item.path.substring(0, item.path.lastIndexOf("/")) || "/";
-
-        await navigateTo(parentPath);
-      }
-    } catch (err) {
-      console.error("Gagal membuka item:", err);
-    }
-  };
-
   const getNextPosition = () => {
-    const usedPositions = new Set(
+    const metrics = getGridMetrics();
+
+    if (!metrics || metrics.rows <= 0 || metrics.columns <= 0) {
+      return null;
+    }
+
+    const occupied = new Set(
       items.map((item) => `${item.pos.x}-${item.pos.y}`),
     );
 
-    const maxColumns = 8;
-
-    for (let row = 0; ; row++) {
-      for (let column = 0; column < maxColumns; column++) {
-        const position = `${row}-${column}`;
-
-        if (!usedPositions.has(position)) {
+    for (let row = 0; row < metrics.rows; row++) {
+      for (let column = 0; column < metrics.columns; column++) {
+        if (!occupied.has(`${row}-${column}`)) {
           return {
             x: row,
             y: column,
@@ -83,6 +113,163 @@ function DesktopIcons() {
         }
       }
     }
+
+    return null;
+  };
+
+  const findNearestPosition = (targetRow, targetColumn, itemId) => {
+    const metrics = getGridMetrics();
+
+    if (!metrics || metrics.rows <= 0 || metrics.columns <= 0) {
+      return null;
+    }
+
+    const occupied = new Set(
+      items
+        .filter((item) => item.id !== itemId)
+        .map((item) => `${item.pos.x}-${item.pos.y}`),
+    );
+
+    const available = [];
+
+    for (let row = 0; row < metrics.rows; row++) {
+      for (let column = 0; column < metrics.columns; column++) {
+        if (!occupied.has(`${row}-${column}`)) {
+          available.push({
+            x: row,
+            y: column,
+            distance:
+              Math.abs(row - targetRow) + Math.abs(column - targetColumn),
+          });
+        }
+      }
+    }
+
+    available.sort((a, b) => a.distance - b.distance || a.x - b.x || a.y - b.y);
+
+    if (!available.length) return null;
+
+    return {
+      x: available[0].x,
+      y: available[0].y,
+    };
+  };
+
+  // ==============================
+  // OPEN DESKTOP ITEM
+  // ==============================
+
+  const handleOpenDesktopItem = async (item) => {
+    try {
+      if (item.type === "dir") {
+        openFinder();
+        await navigateTo(item.path);
+        return;
+      }
+
+      openEditor(item);
+    } catch (err) {
+      console.error("Gagal membuka item:", err);
+    }
+  };
+
+  // ==============================
+  // DRAG AND DROP
+  // ==============================
+
+  const handleDragStart = (event, item) => {
+    draggedItem.current = item;
+
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", item.id);
+  };
+
+  const handleDragOver = (event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  };
+
+  const handleDrop = async (event) => {
+    event.preventDefault();
+
+    const item = draggedItem.current;
+    if (!item) return;
+
+    const metrics = getGridMetrics();
+
+    if (!metrics || metrics.columns <= 0 || metrics.rows <= 0) {
+      draggedItem.current = null;
+      return;
+    }
+
+    const { columns, rows, cellWidth, cellHeight, gapX, gapY, startX, startY } =
+      metrics;
+
+    const targetColumn = Math.max(
+      0,
+      Math.min(
+        columns - 1,
+        Math.floor((event.clientX - startX) / (cellWidth + gapX)),
+      ),
+    );
+
+    const targetRow = Math.max(
+      0,
+      Math.min(
+        rows - 1,
+        Math.floor((event.clientY - startY) / (cellHeight + gapY)),
+      ),
+    );
+
+    const newPosition = findNearestPosition(targetRow, targetColumn, item.id);
+
+    if (!newPosition) {
+      draggedItem.current = null;
+      return;
+    }
+
+    if (item.pos.x === newPosition.x && item.pos.y === newPosition.y) {
+      draggedItem.current = null;
+      return;
+    }
+
+    // Simpan posisi sebelumnya untuk rollback
+    const previousPosition = { ...item.pos };
+
+    // 1. Perbarui UI terlebih dahulu
+    setItems((previous) =>
+      previous.map((current) =>
+        current.id === item.id ? { ...current, pos: newPosition } : current,
+      ),
+    );
+
+    draggedItem.current = null;
+
+    // 2. Kirim perubahan ke backend
+    try {
+      await api.put(`/desktop/${encodeURIComponent(item.id)}`, {
+        pos: newPosition,
+      });
+    } catch (err) {
+      // 3. Kembalikan posisi jika API gagal
+      setItems((previous) =>
+        previous.map((current) =>
+          current.id === item.id
+            ? { ...current, pos: previousPosition }
+            : current,
+        ),
+      );
+
+      alert(
+        err.response?.data?.error ||
+          err.message ||
+          "Gagal mengubah posisi shortcut",
+      );
+    }
+  };
+
+  const handleDragEnd = () => {
+    draggedItem.current = null;
   };
 
   // ==============================
@@ -93,8 +280,8 @@ function DesktopIcons() {
     event.preventDefault();
 
     setContextMenu({
-      x: event.clientX,
-      y: event.clientY,
+      x: Math.max(5, Math.min(event.clientX, window.innerWidth - 200)),
+      y: Math.max(5, Math.min(event.clientY, window.innerHeight - 150)),
       item,
     });
   };
@@ -126,12 +313,19 @@ function DesktopIcons() {
   // ==============================
 
   const handleSelectShortcut = async (selectedItem) => {
+    const position = getNextPosition();
+
+    if (!position) {
+      alert("Tidak ada slot kosong di desktop.");
+      return;
+    }
+
     const payload = {
       id: crypto.randomUUID(),
       name: selectedItem.name,
       type: selectedItem.type,
       path: selectedItem.path,
-      pos: getNextPosition(),
+      pos: position,
     };
 
     try {
@@ -141,12 +335,21 @@ function DesktopIcons() {
 
       closeFinder();
     } catch (err) {
-      window.alert(
+      alert(
         err.response?.data?.error ||
           err.message ||
           "Gagal menambahkan shortcut",
       );
     }
+  };
+
+  const handleAddShortcut = () => {
+    closeContextMenu();
+
+    openFinder({
+      selectionMode: true,
+      onSelect: handleSelectShortcut,
+    });
   };
 
   // ==============================
@@ -163,23 +366,10 @@ function DesktopIcons() {
         previous.filter((current) => current.id !== item.id),
       );
     } catch (err) {
-      window.alert(
+      alert(
         err.response?.data?.error || err.message || "Gagal menghapus shortcut",
       );
     }
-  };
-
-  // ==============================
-  // OPEN FINDER SELECTION MODE
-  // ==============================
-
-  const handleAddShortcut = () => {
-    closeContextMenu();
-
-    openFinder({
-      selectionMode: true,
-      onSelect: handleSelectShortcut,
-    });
   };
 
   // ==============================
@@ -191,18 +381,36 @@ function DesktopIcons() {
       className="container"
       onContextMenu={(event) => openContextMenu(event)}
     >
-      <div className="desktop-icons">
+            <DesktopScrollbar containerRef={desktopRef} />
+      <div
+        className="desktop-icons"
+        ref={desktopRef}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+      >
+        {loading && <div className="desktop-message">Memuat desktop...</div>}
+
+        {!loading && error && (
+          <div className="desktop-message error">
+            {error}
+            <button onClick={fetchDesktop}>Refresh</button>
+          </div>
+        )}
+
         {!loading &&
           !error &&
           items.map((item) => (
             <div
               className="desktop-icon"
               key={item.id}
+              draggable
               style={{
                 gridRow: item.pos.x + 1,
                 gridColumn: item.pos.y + 1,
               }}
-              onClick={() => handleOpenDesktopItem(item)}
+              onDragStart={(event) => handleDragStart(event, item)}
+              onDragEnd={handleDragEnd}
+              onDoubleClick={() => handleOpenDesktopItem(item)}
               onContextMenu={(event) => {
                 event.stopPropagation();
                 openContextMenu(event, item);
@@ -218,9 +426,9 @@ function DesktopIcons() {
           ))}
       </div>
 
-      {/* ==============================
-          FLOATING CONTEXT MENU
-      ============================== */}
+
+
+      {/* CONTEXT MENU */}
 
       {contextMenu && (
         <div
@@ -237,14 +445,16 @@ function DesktopIcons() {
               <div className="context-menu-title">{contextMenu.item.name}</div>
 
               <button onClick={() => deleteDesktopItem(contextMenu.item)}>
-                🗑️ Hapus dari desktop
+                <Trash size={14} /> Hapus dari desktop
               </button>
             </>
           ) : (
             <>
               <div className="context-menu-title">Desktop</div>
 
-              <button onClick={handleAddShortcut}>📎 Tambahkan shortcut</button>
+              <button onClick={handleAddShortcut}>
+                <Paperclip size={14} /> Tambahkan shortcut
+              </button>
 
               <div className="context-menu-divider" />
 
@@ -254,12 +464,22 @@ function DesktopIcons() {
                   fetchDesktop();
                 }}
               >
-                🔄 Refresh
+                <RotateCw size={14} /> Refresh
               </button>
             </>
           )}
         </div>
       )}
+
+      <div className="logo-wrapper">
+        <div
+          className="logo"
+          style={{
+            mask: `url(${logoPeak}) center / contain no-repeat`,
+            WebkitMask: `url(${logoPeak}) center / contain no-repeat`,
+          }}
+        />
+      </div>
     </div>
   );
 }

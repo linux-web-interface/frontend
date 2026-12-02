@@ -1,0 +1,49 @@
+.desktop-container {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  left: 0;
+  right: 0;
+}
+
+.desktop-scrollbar {
+position: relative;
+  height: 12px;
+  width: 300px;
+  
+  background: linear-gradient(
+    to bottom,
+    transparent 4px,
+    rgba(255, 255, 255, 0.1) 4px,
+    rgba(255, 255, 255, 0.1) 7px,
+    transparent 7px
+  );
+
+  cursor: pointer;
+  z-index: 10;
+}
+
+.desktop-scrollbar-thumb {
+  position: absolute;
+  top: 4px;
+  left: 0;
+    width: 300px;
+
+  height: 3px;
+  border-radius: 10px;
+
+  background-color: rgba(255, 255, 255, 0.3);
+
+  cursor: grab;
+  touch-action: none;
+  transition: background-color 0.2s;
+}
+
+.desktop-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.desktop-scrollbar-thumb:active {
+  cursor: grabbing;
+  background-color: rgba(255, 255, 255, 0.8);
+}
