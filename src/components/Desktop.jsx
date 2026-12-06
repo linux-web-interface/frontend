@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { Folder, Terminal as TerminalIcon } from 'lucide-react';
 import './Desktop.css';
 import DesktopIcons from './DesktopIcons';
-import logoPeak from './logo.svg';
-import gearIcon from './gear.svg';
+import logoPeak from '../assets/logo.svg';
+import gearIcon from '../assets/gear.svg';
 
-export default function Desktop() {
+export default function Desktop({
+  onOpenFinder,
+  onOpenTerminal,
+  onOpenSettings,
+  children,
+}) {
   const [now, setNow] = useState(new Date());
 
   useEffect(() => {
@@ -26,10 +32,13 @@ export default function Desktop() {
 
   return (
     <div className="desktop-wrapper">
-      {/* Top Bar */}
       <header className="top-bar">
         <div className="top-bar-left">
-          <img src={logoPeak} alt="Logo" style={{ width: '20px', height: '20px', objectFit: 'contain' }} />
+          <img
+            src={logoPeak}
+            alt="Logo"
+            style={{ width: '20px', height: '20px', objectFit: 'contain' }}
+          />
           <button className="top-bar-btn">Desktop</button>
           <button className="top-bar-btn">File</button>
           <button className="top-bar-btn">Edit</button>
@@ -37,27 +46,45 @@ export default function Desktop() {
           <span className="divider" />
         </div>
 
-        {/* Tanggal & Jam Tengah */}
         <div className="top-bar-center">
           <span>{formattedDate}</span>
           <span>{formattedTime}</span>
         </div>
 
-        {/* Ikon Gear Kanan */}
-        <button className="settings-btn" title="Settings">
-          <img src={gearIcon} alt="Settings" style={{ width: '20px', height: '20px', objectFit: 'contain' }} />
+        <button
+          className="settings-btn"
+          title="Settings"
+          onClick={onOpenSettings}
+        >
+          <img
+            src={gearIcon}
+            alt="Settings"
+            style={{ width: '20px', height: '20px', objectFit: 'contain' }}
+          />
         </button>
       </header>
 
-      {/* Area Kerja Tengah */}
       <main className="desktop-workspace">
         <DesktopIcons />
+        {children}
       </main>
 
-      {/* Bottom Dock */}
       <footer className="dock-container">
         <div className="dock-pill">
-          {/* Ikon aplikasi dock bisa ditambahkan di sini */}
+          <button
+            className="dock-icon-btn"
+            onClick={onOpenFinder}
+            title="Finder"
+          >
+            <Folder size={26} />
+          </button>
+          <button
+            className="dock-icon-btn"
+            onClick={onOpenTerminal}
+            title="Terminal"
+          >
+            <TerminalIcon size={26} />
+          </button>
         </div>
       </footer>
     </div>
