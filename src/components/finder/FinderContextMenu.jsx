@@ -32,8 +32,6 @@ export default function FinderContextMenu({
         <span>Copy Path</span>
       </button>
 
-      <div className="context-divider" />
-
       <button onClick={() => onRename(file)}>
         <Pencil size={15} />
         <span>Rename</span>

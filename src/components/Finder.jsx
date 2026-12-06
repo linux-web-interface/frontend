@@ -13,7 +13,7 @@ import FinderSelectionFooter from "./finder/FinderSelectionFooter";
 import CreateFolderModal from "./finder/CreateFolderModal";
 
 import "./Finder.css";
-import { ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Minus, RotateCw, Square, X } from "lucide-react";
 
 function Finder() {
   const { openEditor } = useEditor();
@@ -304,24 +304,23 @@ function Finder() {
 
             <div className="window-controls">
               <button
-                className="window-button close-button"
-                onClick={closeFinder}
-              >
-                ×
-              </button>
-
-              <button
                 className="window-button minimize-button"
                 onClick={minimizeFinder}
               >
-                −
+                <Minus size={14} />
               </button>
 
               <button
                 className="window-button fullscreen-button"
                 onClick={() => setIsFullScreen((prev) => !prev)}
               >
-                {isFullScreen ? "−" : "+"}
+                <Square size={12} />
+              </button>
+              <button
+                className="window-button close-button"
+                onClick={closeFinder}
+              >
+                <X size={16}/>
               </button>
             </div>
 

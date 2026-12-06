@@ -6,24 +6,44 @@ const TerminalContext = createContext(null);
 export function TerminalProvider({ children }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const openTerminal = () => {
+    setIsOpen(true);
+    setIsMinimized(false);
+  };
+
+  const closeTerminal = () => {
+    setIsOpen(false);
+    setIsMinimized(false);
+    setIsFullscreen(false);
+  };
+
+  const minimizeTerminal = () => {
+    setIsMinimized(true);
+    setIsFullscreen(false);
+  };
+
+  const toggleFullscreen = () => {
+    setIsFullscreen((prev) => !prev);
+  };
 
   return (
     <TerminalContext.Provider
       value={{
         isOpen,
         setIsOpen,
+
         isMinimized,
         setIsMinimized,
 
-        openTerminal: () => {
-          setIsOpen(true);
-          setIsMinimized(false);
-        },
+        isFullscreen,
+        setIsFullscreen,
 
-        closeTerminal: () => {
-          setIsOpen(false);
-          setIsMinimized(false);
-        },
+        openTerminal,
+        closeTerminal,
+        minimizeTerminal,
+        toggleFullscreen,
       }}
     >
       {children}

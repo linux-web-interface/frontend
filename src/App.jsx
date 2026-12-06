@@ -1,4 +1,3 @@
-
 import "./App.css";
 
 import MenuBar from "./components/MenuBar";
@@ -21,6 +20,8 @@ function App() {
     setIsOpen,
     isMinimized,
     setIsMinimized,
+    isFullscreen,
+    toggleFullscreen,
     closeTerminal,
   } = useTerminal();
 
@@ -74,6 +75,8 @@ function App() {
           onClose={closeTerminal}
           onMinimize={() => setIsMinimized(true)}
           isMinimized={isMinimized}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={toggleFullscreen}
         />
       )}
 

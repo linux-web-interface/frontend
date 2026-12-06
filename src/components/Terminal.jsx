@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 
 import { Terminal as XTerm } from "@xterm/xterm";
@@ -7,10 +8,23 @@ import { WebLinksAddon } from "@xterm/addon-web-links";
 import "@xterm/xterm/css/xterm.css";
 import "./Terminal.css";
 
-import { Terminal as TerminalIcon, Minus, Square, X } from "lucide-react";
+import {
+  Terminal as TerminalIcon,
+  Minus,
+  Square,
+  X,
+} from "lucide-react";
+
 import Draggable from "react-draggable";
 
-function Terminal({ onClose, onMinimize, socketUrl = null }) {
+function Terminal({
+  onClose,
+  onMinimize,
+  isMinimized,
+  isFullscreen,
+  onToggleFullscreen,
+  socketUrl = "ws://laptop07.local:5000/api/terminal/ws",
+}) {
   const nodeRef = useRef(null);
   const terminalRef = useRef(null);
   const xtermRef = useRef(null);
@@ -19,6 +33,7 @@ function Terminal({ onClose, onMinimize, socketUrl = null }) {
 
   const [connectionStatus, setConnectionStatus] = useState("disconnected");
 
+  // Inisialisasi XTerm dan WebSocket
   useEffect(() => {
     const terminal = new XTerm({
       cursorBlink: true,
@@ -63,9 +78,11 @@ function Terminal({ onClose, onMinimize, socketUrl = null }) {
     xtermRef.current = terminal;
     fitAddonRef.current = fitAddon;
 
-    // Sesuaikan ukuran terminal dengan container
+    // Menyesuaikan ukuran terminal dengan container
     const resizeTerminal = () => {
       try {
+        if (!terminalRef.current || !terminalRef.current.clientWidth) return;
+
         fitAddon.fit();
 
         const socket = socketRef.current;
@@ -85,12 +102,11 @@ function Terminal({ onClose, onMinimize, socketUrl = null }) {
     };
 
     const observer = new ResizeObserver(resizeTerminal);
-
     observer.observe(terminalRef.current);
 
     requestAnimationFrame(resizeTerminal);
 
-    // Input keyboard terminal
+    // Input keyboard
     const inputDisposable = terminal.onData((data) => {
       const socket = socketRef.current;
 
@@ -104,7 +120,7 @@ function Terminal({ onClose, onMinimize, socketUrl = null }) {
       }
     });
 
-    // Koneksi WebSocket jika URL tersedia
+    // WebSocket
     if (socketUrl) {
       setConnectionStatus("connecting");
 
@@ -115,7 +131,6 @@ function Terminal({ onClose, onMinimize, socketUrl = null }) {
         setConnectionStatus("connected");
 
         resizeTerminal();
-
         terminal.focus();
       };
 
@@ -135,11 +150,18 @@ function Terminal({ onClose, onMinimize, socketUrl = null }) {
         }
       };
 
-      socket.onerror = () => {
+      socket.onerror = (event) => {
+        console.error("[WS] Connection error:", event);
         setConnectionStatus("error");
       };
 
-      socket.onclose = () => {
+      socket.onclose = (event) => {
+        console.log("[WS] Connection closed:", {
+          code: event.code,
+          reason: event.reason,
+          wasClean: event.wasClean,
+        });
+
         setConnectionStatus("disconnected");
       };
     } else {
@@ -165,13 +187,50 @@ function Terminal({ onClose, onMinimize, socketUrl = null }) {
     };
   }, [socketUrl]);
 
+  // Fit ulang saat minimize / fullscreen / restore berubah
+  useEffect(() => {
+    if (isMinimized) return;
+
+    const frame = requestAnimationFrame(() => {
+      try {
+        fitAddonRef.current?.fit();
+
+        const terminal = xtermRef.current;
+        const socket = socketRef.current;
+
+        if (
+          terminal &&
+          socket?.readyState === WebSocket.OPEN
+        ) {
+          socket.send(
+            JSON.stringify({
+              type: "resize",
+              cols: terminal.cols,
+              rows: terminal.rows,
+            }),
+          );
+        }
+      } catch (error) {
+        console.error("Terminal fit error:", error);
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [isMinimized, isFullscreen]);
+
   return (
     <Draggable
       nodeRef={nodeRef}
       handle=".terminal-header"
       cancel=".terminal-controls, .terminal-controls *"
+      disabled={isFullscreen || isMinimized}
     >
-      <div ref={nodeRef} className="terminal-window">
+      <div
+        ref={nodeRef}
+        className={`terminal-window ${
+          isMinimized ? "minimized" : ""
+        } ${isFullscreen ? "fullscreen" : ""}`}
+      >
         {/* HEADER */}
         <div className="terminal-header">
           <div className="terminal-title">
@@ -197,7 +256,10 @@ function Terminal({ onClose, onMinimize, socketUrl = null }) {
               <Minus size={15} />
             </button>
 
-            <button title="Maximize" disabled>
+            <button
+              onClick={onToggleFullscreen}
+              title={isFullscreen ? "Restore" : "Maximize"}
+            >
               <Square size={12} />
             </button>
 

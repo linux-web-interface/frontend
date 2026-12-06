@@ -372,6 +372,8 @@ function DesktopIcons() {
     }
   };
 
+  const ICON_SIZE = 16
+
   // ==============================
   // RENDER
   // ==============================
@@ -445,18 +447,14 @@ function DesktopIcons() {
               <div className="context-menu-title">{contextMenu.item.name}</div>
 
               <button onClick={() => deleteDesktopItem(contextMenu.item)}>
-                <Trash size={14} /> Hapus dari desktop
+                <Trash size={ICON_SIZE} /> Hapus dari desktop
               </button>
             </>
           ) : (
             <>
-              <div className="context-menu-title">Desktop</div>
-
               <button onClick={handleAddShortcut}>
-                <Paperclip size={14} /> Tambahkan shortcut
+                <Paperclip size={ICON_SIZE} /> Shortcut
               </button>
-
-              <div className="context-menu-divider" />
 
               <button
                 onClick={() => {
@@ -464,7 +462,7 @@ function DesktopIcons() {
                   fetchDesktop();
                 }}
               >
-                <RotateCw size={14} /> Refresh
+                <RotateCw size={ICON_SIZE} /> Refresh
               </button>
             </>
           )}

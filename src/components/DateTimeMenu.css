@@ -1,0 +1,300 @@
+.datetime-menu {
+  position: relative;
+  z-index: 999999;
+}
+
+.datetime-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.datetime-trigger:hover {
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.datetime-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1000000;
+
+  width: 300px;
+
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  background: #161b22;
+  color: #e6edf3;
+
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+}
+
+.datetime-popover button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.datetime-popover-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  border-bottom: 1px solid #30363d;
+}
+
+.datetime-current-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.datetime-close,
+.calendar-navigation button,
+.calendar-settings-button,
+.datetime-settings-title button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #8b949e;
+}
+
+.datetime-close {
+  padding: 5px;
+}
+
+.datetime-close:hover,
+.calendar-navigation button:hover,
+.calendar-settings-button:hover,
+.datetime-settings-title button:hover {
+  background: #30363d;
+  color: white;
+}
+
+.calendar-navigation,
+.calendar-grid,
+.calendar-footer {
+  padding-inline: 14px;
+}
+
+/* CALENDAR NAVIGATION */
+
+.calendar-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 15px 0;
+}
+
+.calendar-navigation strong {
+  font-size: 15px;
+}
+
+.calendar-navigation>div {
+  display: flex;
+  gap: 5px;
+}
+
+.calendar-navigation button {
+  width: 30px;
+  height: 30px;
+}
+
+/* CALENDAR GRID */
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-weekday {
+  padding: 8px 0;
+  color: #8b949e;
+  font-size: 11px;
+  text-align: center;
+}
+
+.calendar-day {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #e6edf3;
+  font-size: 14px !important;
+  overflow: hidden;
+  padding-bottom: 3px;
+  padding-right: 4px;
+  transition: all 0.2s ease;
+}
+
+.calendar-day:not(:disabled, .selected):hover {
+  background: #30363d;
+}
+
+.calendar-day:disabled {
+  cursor: default;
+}
+
+.calendar-day.today {
+  border-color: #ffffff;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.calendar-day.selected {
+  background: #ffffff;
+  color: #161b22;
+  font-weight: bold;
+}
+
+.calendar-day.selected.today {
+  border-color: #ffffff;
+}
+
+/* CALENDAR FOOTER */
+
+.calendar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 15px;
+  padding-block: 14px;
+
+  border-top: 1px solid #30363d;
+}
+
+.calendar-selected-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8b949e;
+  font-size: 12px;
+}
+
+.calendar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar-today-button {
+  padding: 6px 12px;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  background: #21262d;
+  color: #e6edf3;
+  font-size: 12px;
+}
+
+.calendar-today-button:hover {
+  background: #30363d;
+}
+
+.calendar-settings-button {
+  width: 30px;
+  height: 30px;
+}
+
+/* SETTINGS */
+
+.datetime-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 14px;
+  padding-top: 5px;
+}
+
+.datetime-settings-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.datetime-settings-title button {
+  width: 28px;
+  height: 28px;
+}
+
+.datetime-settings-title strong {
+  font-size: 14px;
+}
+
+.datetime-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.datetime-checkbox input {
+  accent-color: #ffffff;
+}
+
+.datetime-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.datetime-field label {
+  color: #8b949e;
+  font-size: 12px;
+}
+
+.datetime-field select {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  outline: none;
+  background: #0d1117;
+  color: #e6edf3;
+}
+
+.datetime-settings-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.datetime-reset-button,
+.datetime-save-button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.datetime-reset-button {
+  background: #21262d;
+  color: #e6edf3;
+}
+
+.datetime-save-button {
+  background: #ffffff;
+  color: #161b22;
+}
+
+.datetime-save-button:hover {
+  background: #d1d5db;
+}

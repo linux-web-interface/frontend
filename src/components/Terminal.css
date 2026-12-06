@@ -31,7 +31,7 @@
   align-items: center;
   justify-content: space-between;
 
-  padding: 0 12px;
+  padding-left: 12px;
 
   background: #1c1e24;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -80,23 +80,23 @@
 .terminal-controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  height: 100%;
 }
 
 .terminal-controls button {
-  width: 28px;
-  height: 28px;
+  width: 50px;
+  height: 100%;
 
   display: grid;
   place-items: center;
 
   border: none;
-  border-radius: 6px;
-
+  
   background: transparent;
   color: #a1a1aa;
-
+  
   cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .terminal-controls button:hover:not(:disabled) {
@@ -138,5 +138,13 @@
 }
 
 .terminal-screen .xterm-screen {
+  width: 100%;
+}
+
+.fullscreen {
+  top: 0;
+  left: 0;
+  border-radius: 0;
+  height: 100%;
   width: 100%;
 }
